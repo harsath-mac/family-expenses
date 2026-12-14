@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family expenses</title>
+<meta name="theme-color" content="#0f5c63">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;600;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1c1f);--ink:light-dark(#14262a,#eef6f5);--mut:light-dark(#55676b,#a6bcbd);--tl:light-dark(#0f5c63,#2f9aa3);--tlp:light-dark(#e3f1f0,#14302f);--mg:#f2a516;--mgp:light-dark(#fff3d6,#3a2e10);--vr:light-dark(#d9472b,#ff7a5c);--ok:light-dark(#1b7a45,#5fd39a);--line:light-dark(#dbe5e4,#24403f);--card:light-dark(#f6faf9,#122729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Baloo Thambi 2","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+.app{max-width:560px;margin:0 auto}
+.scr{display:none;padding:0 16px 24px}.scr.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.hdr{background:var(--tl);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 28px 28px;position:relative;overflow:hidden;background-image:radial-gradient(circle,rgba(242,165,22,.35) 2px,transparent 2.5px);background-size:22px 22px}
+.hdr .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr small{font-size:17px;opacity:.9}
+.hdr h1{font-size:30px;margin-top:2px}
+.ib{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;display:grid;place-items:center;flex:none}
+.big{background:#fff;color:#14262a;border-radius:22px;padding:16px 18px;margin-top:16px}
+.big .lab{font-size:16px;color:#55676b}
+.big .num{font-size:46px;font-weight:700;line-height:1.05}
+.big .sub{font-size:16px;color:#55676b}
+.pb{height:14px;background:#e3f1f0;border-radius:8px;overflow:hidden;margin:10px 0 4px}
+.pb i{display:block;height:100%;background:var(--mg);border-radius:8px;transition:width .4s}
+.pb i.over{background:#d9472b}
+</style>
+<header class="hdr" id="hdr">
+<div class="row1"><div><small id="hello"></small><h1 id="htitle"></h1></div><div style="display:flex;gap:8px"><button class="ib" id="zoomB" aria-label="Bigger text" style="font-size:20px;font-weight:700">A+</button><button class="ib" id="gear" aria-label="Settings"><i class="ti ti-settings"></i></button></div></div>
+<div class="big" id="bigCard">
+<div class="lab" id="bLab"></div>
+<div class="num" id="bNum">₹0</div>
+<div class="pb"><i id="bBar" style="width:0"></i></div>
+<div class="sub" id="bSub"></div>
+<button class="setb" id="setBud"><i class="ti ti-adjustments"></i><span id="tSetBud"></span></button>
+</div>
+</header>
+
+<style>
+.addbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;border-radius:22px;background:var(--vr);color:#fff;font-size:26px;font-weight:700;margin:18px 0 6px}
+.addbtn i{font-size:34px}
+.inc{display:block;text-align:center;width:100%;min-height:52px;color:var(--tl);font-size:19px;font-weight:600}
+.alert{background:var(--mgp);border-radius:16px;padding:12px 16px;font-size:17px;margin-top:10px}
+.alert:empty{display:none}
+.sec{font-size:22px;margin:22px 0 10px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini{background:var(--card);border-radius:18px;padding:12px 10px;text-align:center}
+.mini i{font-size:30px;color:var(--tl)}
+.mini b{display:block;font-size:20px}
+.mini span{font-size:14px;color:var(--mut);display:block;line-height:1.2}
+.ent{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left}
+.ent .ic{width:48px;height:48px;border-radius:14px;background:var(--tlp);color:var(--tl);display:grid;place-items:center;font-size:26px;flex:none}
+.ent .tx{flex:1}
+.ent .tx b{display:block;font-size:18px;line-height:1.2}
+.ent .tx span{font-size:15px;color:var(--mut)}
+.ent .am{font-size:20px;font-weight:700;white-space:nowrap}
+.ent .am.in{color:var(--ok)}
+.empty{color:var(--mut);text-align:center;padding:18px 8px;font-size:17px}
+.sync{font-size:14px;color:var(--mut);text-align:center;margin-top:18px}
+.spk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:20px;background:var(--tl);color:#fff;font-size:21px;font-weight:700;margin-top:4px}
+.spk i{font-size:28px}
+.spk.live{background:var(--vr)}
+.cal{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin-top:8px;font-size:17px;background:var(--mgp)}
+.cal.red{background:light-dark(#fde6e1,#3a1a14)}
+.cal i{font-size:24px;color:var(--vr);flex:none;margin-top:2px}
+.ask{background:var(--tlp);border-radius:22px;padding:16px;margin-top:22px}
+.ask h2{font-size:21px;margin-bottom:10px}
+.askrow{display:flex;gap:8px}
+.mic{width:56px;height:56px;border-radius:14px;background:var(--tl);color:#fff;font-size:26px;display:grid;place-items:center;flex:none}
+.mic.live{background:var(--vr)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sugs button{min-height:44px;border-radius:22px;background:var(--bg);padding:0 14px;font-size:15px;border:1px solid var(--line)}
+.askb{width:100%;min-height:56px;border-radius:16px;background:var(--tl);color:#fff;font-size:20px;font-weight:700;margin-top:10px}
+.ans{font-size:19px;line-height:1.55;margin-top:12px;white-space:pre-wrap}
+.ans:empty{display:none}
+.vbox{background:var(--tlp);border-radius:18px;padding:12px;margin:12px 0 4px}
+.vbox p{margin:0 0 8px;font-size:16px;color:var(--mut)}
+.vfill{width:100%;min-height:52px;border-radius:14px;background:var(--tl);color:#fff;font-size:18px;font-weight:700;margin-top:8px}
+</style>
+<section class="scr on" id="sHome">
+<button class="addbtn" id="goAdd"><i class="ti ti-circle-plus"></i><span id="tAddExp"></span></button>
+<button class="spk" id="goSpk"><i class="ti ti-microphone"></i><span id="tSpkAdd"></span></button>
+<button class="inc" id="goInc"></button>
+<div class="alert" id="alert"></div>
+<div id="catAl"></div>
+
+<h2 class="sec" id="tTop"></h2>
+<div class="tiles3" id="top3"></div>
+<h2 class="sec" id="tRecent"></h2>
+<div id="recent"></div>
+<div class="sync" id="sync"></div>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:16px;padding:5px;margin:16px 0 12px}
+.seg button{min-height:50px;border-radius:12px;font-size:19px;font-weight:600}
+.seg button.on{background:var(--tl);color:#fff}
+.amt{text-align:center;font-size:56px;font-weight:700;line-height:1.1;padding:6px 0}
+.amt.zero{color:var(--mut)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{min-height:64px;border-radius:16px;background:var(--card);font-size:30px;font-weight:600}
+.keys button:active{background:var(--tlp)}
+.step{font-size:20px;font-weight:700;margin:20px 0 10px}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cats button{min-height:96px;border-radius:18px;background:var(--card);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;font-size:15px;line-height:1.15;text-align:center}
+.cats button i{font-size:32px;color:var(--tl)}
+.cats button.on{border-color:var(--mg);background:var(--mgp)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips button{min-height:56px;border-radius:14px;background:var(--card);border:3px solid transparent;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.chips button.on{border-color:var(--mg);background:var(--mgp)}
+.fld{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:18px}
+.save{width:100%;min-height:72px;border-radius:20px;background:var(--vr);color:#fff;font-size:24px;font-weight:700;margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px}
+.save:disabled{opacity:.6}
+.err{color:var(--vr);font-size:17px;text-align:center;min-height:24px;margin-top:8px}
+.back{display:flex;align-items:center;gap:6px;min-height:52px;font-size:18px;color:var(--tl);font-weight:600;margin-top:8px}
+.delb{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--vr);color:var(--vr);font-size:19px;font-weight:600;margin-top:10px}
+</style>
+<section class="scr" id="sAdd">
+<button class="back" id="addBack"><i class="ti ti-arrow-left"></i><span id="tBack"></span></button>
+<div class="seg"><button id="tyExp"></button><button id="tyInc"></button></div>
+<div class="vbox"><p id="tVHint"></p><div class="askrow"><input class="fld" id="vIn"><button class="mic" id="vMic" aria-label="Speak"><i class="ti ti-microphone"></i></button></div><button class="vfill" id="vFill"></button><div class="err" id="vErr" style="text-align:left"></div></div>
+<div class="amt zero" id="amt">₹0</div>
+<div class="keys" id="keys"></div>
+<div class="step" id="tStep2"></div>
+<div class="cats" id="cats"></div>
+<div class="step" id="tStep3"></div>
+<div class="chips" id="pays"></div>
+<div class="step" id="tStep4"></div>
+<div class="chips" id="days"></div>
+<input type="date" class="fld" id="dPick" style="margin-top:8px;display:none">
+<div class="step" id="tWho"></div>
+<div class="chips" id="whos"></div>
+<div class="step" id="tNote"></div>
+<input class="fld" id="note" maxlength="80">
+<div class="err" id="err"></div>
+<button class="save" id="save"><i class="ti ti-check"></i><span id="saveTx"></span></button>
+<button class="delb" id="delb" style="display:none"></button>
+</section>
+
+<style>
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 12px}
+.mnav button{width:56px;height:56px;border-radius:50%;background:var(--card);font-size:26px;display:grid;place-items:center}
+.mnav b{font-size:22px;text-align:center}
+.srch{margin-bottom:12px}
+</style>
+<section class="scr" id="sHist">
+<div class="mnav"><button id="hPrev" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button><b id="hMon"></b><button id="hNext" aria-label="Next month"><i class="ti ti-chevron-right"></i></button></div>
+<input type="search" class="fld srch" id="q">
+<div id="hList"></div>
+</section>
+
+<style>
+.rbox{background:var(--tl);color:#fff;border-radius:22px;padding:18px;background-image:radial-gradient(circle,rgba(242,165,22,.3) 2px,transparent 2.5px);background-size:22px 22px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.rgrid span{display:block;font-size:14px;opacity:.85}
+.rgrid b{font-size:21px}
+.rnet{font-size:15px;margin-top:10px;opacity:.95}
+.brow{margin-bottom:12px}
+.brow .t{display:flex;justify-content:space-between;gap:8px;font-size:17px}
+.brow .t b{white-space:nowrap}
+.brow .pb{background:var(--tlp);margin:4px 0 0}
+.pdfb{width:100%;min-height:72px;border-radius:20px;background:var(--vr);color:#fff;font-size:22px;font-weight:700;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.lnk{width:100%;min-height:52px;border-radius:16px;background:var(--card);font-size:17px;font-weight:600;margin-top:8px}
+.msg{text-align:center;font-size:16px;color:var(--mut);min-height:24px;margin-top:8px}
+</style>
+<section class="scr" id="sRep">
+<div class="mnav"><button id="rPrev" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button><b id="rMon"></b><button id="rNext" aria-label="Next month"><i class="ti ti-chevron-right"></i></button></div>
+<div class="rbox"><div class="rgrid"><div><span id="tSpent"></span><b id="rSp">₹0</b></div><div><span id="tIncome"></span><b id="rIn">₹0</b></div><div><span id="tNet"></span><b id="rNt">₹0</b></div></div><div class="rnet" id="rNote"></div></div>
+<h2 class="sec" id="tByCat"></h2><div id="rCats"></div>
+<h2 class="sec" id="tByWho"></h2><div id="rWho"></div>
+<h2 class="sec" id="tByPay"></h2><div id="rPay"></div>
+<button class="pdfb" id="pdf"><i class="ti ti-printer"></i><span id="tPdf"></span></button>
+<button class="lnk" id="csv"></button>
+<div class="msg" id="rMsg"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
+.card h3{font-size:20px;margin-bottom:10px}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang button,.pick button{min-height:60px;border-radius:16px;background:var(--bg);border:3px solid var(--line);font-size:20px;font-weight:600}
+.lang button.on,.pick button.on{border-color:var(--mg);background:var(--mgp)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.bud{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;margin-bottom:8px;font-size:17px}
+.bud input{min-height:52px;text-align:right}
+.hint{font-size:15px;color:var(--mut);margin:0 0 10px}
+.steps{margin:0;padding-left:22px;font-size:17px}
+.steps li{margin-bottom:6px}
+.szs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.szs button{min-height:96px;border-radius:16px;background:var(--bg);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.szs button span{font-size:15px;font-weight:600;color:var(--mut)}
+.szs button.on{border-color:var(--mg);background:var(--mgp)}
+.big2{font-weight:700;font-size:19px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.setb{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 14px;border-radius:12px;background:#e3f1f0;color:#0f5c63;font-size:16px;font-weight:700}
+.svb{width:100%;min-height:60px;border-radius:16px;background:var(--tl);color:#fff;font-size:20px;font-weight:700;margin-top:10px}
+</style>
+<section class="scr" id="sSet">
+<button class="back" id="setBack"><i class="ti ti-arrow-left"></i><span class="tB"></span></button>
+<div class="card"><h3 id="tLang"></h3><div class="lang"><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div></div>
+<div class="card"><h3 id="tSize"></h3><div class="szs" id="sizes"><button data-z="1"><b style="font-size:20px">A</b><span id="z1"></span></button><button data-z="1.15"><b style="font-size:30px">A</b><span id="z2"></span></button><button data-z="1.3"><b style="font-size:40px">A</b><span id="z3"></span></button></div></div>
+<div class="card" id="budCard"><h3 id="tBud"></h3><label class="bud big2"><span id="tTot"></span><input class="fld" type="number" inputmode="numeric" min="0" id="totIn"></label><p class="hint" id="tBudH"></p><div id="buds"></div><button class="svb" id="svBud"></button><div class="msg" id="budMsg"></div></div>
+<div class="card"><h3 id="tMe"></h3><div class="pick" id="mePick"></div></div>
+<div class="card"><h3 id="tInstall"></h3><button class="svb" id="instB" style="display:none;margin:0 0 12px"></button><p class="hint" id="tInsA"></p><ol class="steps" id="insAnd"></ol><p class="hint" id="tInsI" style="margin-top:12px"></p><ol class="steps" id="insIph"></ol></div>
+<div class="card"><h3 id="tFam"></h3><p class="hint" id="tFamH"></p><input class="fld" id="memIn"><button class="svb" id="svMem"></button><div class="msg" id="memMsg"></div></div>
+</section>
+
+<style>
+.wel{padding:calc(30px + env(safe-area-inset-top)) 20px 30px}
+.wel h1{font-size:34px;color:var(--tl)}
+.wel p{font-size:19px;color:var(--mut)}
+.wel .card{background:var(--card)}
+</style>
+<section class="scr wel" id="sWel">
+<h1>வணக்கம் · Welcome</h1>
+<p>Family expenses · குடும்ப செலவுகள்</p>
+<div class="card"><h3>Language · மொழி</h3><div class="lang" id="wLang"><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div></div>
+<div class="card" id="keyCard" style="display:none"><h3 id="tKey"></h3><p class="hint" id="tKeyH"></p><input class="fld" id="keyIn" autocomplete="off" autocapitalize="off"><button class="svb" id="keyGo"></button><div class="err" id="keyErr"></div></div>
+<div class="card" id="whoCard"><h3 id="wWho"></h3><div class="pick" id="wPick"></div></div>
+</section>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.nav button{min-height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--mut);line-height:1.1;gap:2px}
+.nav button i{font-size:28px}
+.nav button.on{color:var(--tl);background:var(--tlp)}
+.nav .plus i{background:var(--vr);color:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-size:28px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:18px;z-index:6}
+.toast.on{display:flex}
+.toast button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--bg);color:var(--bg);font-weight:700;font-size:17px}
+</style>
+<nav class="nav" id="nav"><div>
+<button data-s="sHome" class="on"><i class="ti ti-home"></i><span class="nH"></span></button>
+<button data-s="sAdd" class="plus"><i class="ti ti-plus"></i><span class="nA"></span></button>
+<button data-s="sHist"><i class="ti ti-list-details"></i><span class="nL"></span></button>
+<button data-s="sRep"><i class="ti ti-report-money"></i><span class="nR"></span></button>
+</div></nav>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="undo"></button></div>
+
+</div>
+<script src="config.js"></script>
+<script>
+{
+const DEF={members:["Appa","Amma","Harsath"],cats:["Groceries","Rent / EMI","Electricity & water","Fuel & transport","Food outside","Education","Medical","Shopping","Phone & internet","Festivals & gifts","Others"],incCats:["Salary","Business","Other income"],budgets:{}};
+const ICON={"Groceries":"shopping-cart","Rent / EMI":"home","Electricity & water":"bolt","Fuel & transport":"gas-station","Food outside":"tools-kitchen-2","Education":"school","Medical":"first-aid-kit","Shopping":"shopping-bag","Phone & internet":"device-mobile","Festivals & gifts":"gift","Others":"dots","Salary":"cash","Business":"building-store","Other income":"coin"};
+const PAYS=[["UPI","qrcode"],["Cash","cash-banknote"],["Card","credit-card"],["Bank transfer","building-bank"]];
+const TA={"Groceries":"மளிகை","Rent / EMI":"வாடகை / EMI","Electricity & water":"மின்சாரம் & தண்ணீர்","Fuel & transport":"பெட்ரோல் & பயணம்","Food outside":"வெளி சாப்பாடு","Education":"படிப்பு","Medical":"மருத்துவம்","Shopping":"ஷாப்பிங்","Phone & internet":"போன் & இணையம்","Festivals & gifts":"பண்டிகை & பரிசு","Others":"மற்றவை","Salary":"சம்பளம்","Business":"தொழில்","Other income":"மற்ற வருமானம்","UPI":"UPI","Cash":"ரொக்கம்","Card":"கார்டு","Bank transfer":"வங்கி மாற்றம்","Appa":"அப்பா","Amma":"அம்மா"};
+const L={
+en:{hello:"Hello",title:"Family expenses",spentIn:"Spent in ",of:"of ",budget:" budget",left:" left",noBud:"No budget set yet",addExp:"Add expense",addInc:"+ Add income",top:"Most spent this month",recent:"Recent",none:"Nothing added yet. Tap the red button to add.",back:"Back",exp:"Expense",inc:"Income",s2:"What was it for?",s2i:"Where did it come from?",s3:"How was it paid?",s4:"When?",today:"Today",yday:"Yesterday",other:"Other day",who:"Who paid?",whoI:"Who received it?",s3i:"How did it come in?",note:"Note (optional)",notePh:"Example: vegetables",save:"Save",saveCh:"Save changes",del:"Delete this entry",errAmt:"Please type the amount first",errCat:"Please pick what it was for",saved:"Saved",deleted:"Deleted",undo:"Undo",search:"Search",hNone:"No entries this month",spent:"Spent",income:"Income",net:"Saved",byCat:"Where the money went",byWho:"Who spent",byPay:"How it was paid",pdf:"Download report (PDF)",csv:"Copy as table for Excel",setLang:"Language",me:"Who is using this phone?",install:"Put this app on your phone",insA:"Android phone (Chrome):",insI:"iPhone (Safari):",and:["Open the app link in Chrome.","Tap the three dots ⋮ at the top right.","Tap “Install app” (or “Add to Home screen”), then “Install”.","Now tap the new icon on your home screen to open it."],iph:["Open the app link in Safari.","Tap the Share button (square with an arrow).","Scroll down and tap “Add to Home Screen”, then “Add”.","Now tap the new icon on your home screen to open it."],bud:"Monthly budget",budH:"How much can we spend on each thing in a month? Leave 0 for no limit.",svBud:"Save budget",fam:"Family members",famH:"Names separated by commas",svMem:"Save names",ok:"Saved",wWho:"Who are you?",synced:"Shared with the family. Everyone sees the same list.",inst:"Install on this phone",kT:"Family code",kH:"Type the family code Harsath gave you. You only do this once.",kGo:"Continue",kBad:"That code didn’t work. Please check and try again.",notCfg:"Not connected yet. Saving on this phone only. (Fill in config.js)",offline:"No internet. Showing saved data; new entries need internet.",local:"Saving on this phone only.",loading:"Loading…",over:"Over budget by ",pace:"At this speed, this month may cross the budget by ",nH:"Home",spkAdd:"Speak to add",vHint:"Say or type, for example: vegetables 250",vFill:"Fill in for me",vNo:"Couldn’t understand. Please say the amount and what it was for, like “milk 60”.",vMicNo:"Voice isn’t available here. Tap the box and use the mic on your keyboard.",listening:"Listening… tap again to stop",ask:"Ask about our spending",askPh:"How much on groceries this month?",askGo:"Ask",sugs:["How much on groceries this month?","Where did we spend most this year?","Compare this month with last month","How much did Amma spend this month?"],thinking:"Thinking…",askFail:"Couldn’t get an answer right now. Please try again.",askNo:"Asking isn’t available on this phone.",size:"Text size",z1:"Normal",z2:"Big",z3:"Bigger",tot:"Total for the whole month",setBud:"Set budget",chBud:"Change budget",budH2:"Or set a limit for each thing (optional). Leave 0 for no limit.",catOver:" is over its limit by ",catNear:" has used ",catNear2:"% of its limit",nA:"Add",nL:"History",nR:"Report",rNote1:"Income minus spending",copied:"Copied. Paste into Excel or Google Sheets.",cancel:"Cancelled",fail:"Could not save. Please check internet and try again.",pdfOk:"Report saved. Open it to print or share.",pdfNo:"Please open this page in Chrome or Safari to download."},
+ta:{hello:"வணக்கம்",title:"குடும்ப செலவுகள்",spentIn:"செலவு – ",of:"பட்ஜெட் ",budget:"",left:" மீதம்",noBud:"பட்ஜெட் இன்னும் வைக்கவில்லை",addExp:"செலவு சேர்க்க",addInc:"+ வருமானம் சேர்க்க",top:"இந்த மாதம் அதிக செலவு",recent:"சமீபத்தியவை",none:"இன்னும் எதுவும் இல்லை. சிவப்பு பட்டனை அழுத்தவும்.",back:"பின்செல்",exp:"செலவு",inc:"வருமானம்",s2:"எதற்கு செலவு?",s2i:"எங்கிருந்து வந்தது?",s3:"எப்படி கொடுத்தீர்கள்?",s4:"எப்போது?",today:"இன்று",yday:"நேற்று",other:"வேறு நாள்",who:"யார் கொடுத்தது?",whoI:"யார் பெற்றார்?",s3i:"எப்படி வந்தது?",note:"குறிப்பு (விருப்பம்)",notePh:"உதாரணம்: காய்கறி",save:"சேமி",saveCh:"மாற்றத்தை சேமி",del:"இதை நீக்கு",errAmt:"முதலில் தொகையை அழுத்தவும்",errCat:"எதற்கு செலவு என்று தேர்ந்தெடுக்கவும்",saved:"சேமிக்கப்பட்டது",deleted:"நீக்கப்பட்டது",undo:"திரும்ப",search:"தேடு",hNone:"இந்த மாதம் எதுவும் இல்லை",spent:"செலவு",income:"வருமானம்",net:"சேமிப்பு",byCat:"பணம் எங்கே போனது",byWho:"யார் செலவு செய்தது",byPay:"எப்படி கொடுத்தது",pdf:"அறிக்கை பதிவிறக்கம் (PDF)",csv:"Excel-க்கு அட்டவணையாக நகலெடு",setLang:"மொழி",me:"இந்த போனை யார் பயன்படுத்துகிறார்கள்?",install:"இந்த ஆப்பை போனில் வைக்க",insA:"Android போன் (Chrome):",insI:"iPhone (Safari):",and:["ஆப் லிங்கை Chrome-ல் திறக்கவும்.","மேலே வலது பக்கம் உள்ள மூன்று புள்ளிகள் ⋮ அழுத்தவும்.","“Add to Home screen” அழுத்தி, பிறகு “Add” அழுத்தவும்.","இப்போது முகப்புத் திரையில் உள்ள புதிய ஐகானை அழுத்தி திறக்கலாம்."],iph:["ஆப் லிங்கை Safari-ல் திறக்கவும்.","Share பட்டனை (அம்புக்குறியுடன் சதுரம்) அழுத்தவும்.","கீழே சென்று “Add to Home Screen”, பிறகு “Add” அழுத்தவும்.","இப்போது முகப்புத் திரையில் உள்ள புதிய ஐகானை அழுத்தி திறக்கலாம்."],bud:"மாத பட்ஜெட்",budH:"ஒவ்வொன்றுக்கும் மாதம் எவ்வளவு செலவு செய்யலாம்? வரம்பு இல்லை என்றால் 0.",svBud:"பட்ஜெட் சேமி",fam:"குடும்ப உறுப்பினர்கள்",famH:"பெயர்களை கமாவால் பிரிக்கவும்",svMem:"பெயர்களை சேமி",ok:"சேமிக்கப்பட்டது",wWho:"நீங்கள் யார்?",synced:"குடும்பத்துடன் பகிரப்பட்டது. எல்லோருக்கும் ஒரே பட்டியல்.",inst:"இந்த போனில் நிறுவு",kT:"குடும்பக் குறியீடு",kH:"ஹர்சத் கொடுத்த குடும்பக் குறியீட்டை உள்ளிடவும். ஒருமுறை மட்டும் போதும்.",kGo:"தொடரவும்",kBad:"இந்த குறியீடு சரியில்லை. சரிபார்த்து மீண்டும் முயலவும்.",notCfg:"இணைக்கப்படவில்லை. இந்த போனில் மட்டும் சேமிக்கப்படுகிறது.",offline:"இணையம் இல்லை. சேமித்த தகவல் காட்டப்படுகிறது; புதியவை சேர்க்க இணையம் தேவை.",local:"இந்த போனில் மட்டும் சேமிக்கப்படுகிறது.",loading:"ஏற்றுகிறது…",over:"பட்ஜெட்டை தாண்டியது: ",pace:"இதே வேகத்தில், இந்த மாதம் பட்ஜெட்டை இவ்வளவு தாண்டலாம்: ",nH:"முகப்பு",spkAdd:"பேசி சேர்க்க",vHint:"சொல்லுங்கள் அல்லது எழுதுங்கள், உதாரணம்: காய்கறி 250",vFill:"நிரப்பு",vNo:"புரியவில்லை. தொகையும் எதற்கு என்றும் சொல்லுங்கள், உதாரணம்: “பால் 60”.",vMicNo:"இங்கு குரல் வசதி இல்லை. பெட்டியை தொட்டு கீபோர்டில் உள்ள மைக்கை பயன்படுத்துங்கள்.",listening:"கேட்கிறது… நிறுத்த மீண்டும் அழுத்தவும்",ask:"செலவு பற்றி கேளுங்கள்",askPh:"இந்த மாதம் மளிகைக்கு எவ்வளவு?",askGo:"கேள்",sugs:["இந்த மாதம் மளிகைக்கு எவ்வளவு செலவு?","இந்த வருடம் எதற்கு அதிக செலவு?","இந்த மாதத்தை கடந்த மாதத்துடன் ஒப்பிடு","அம்மா இந்த மாதம் எவ்வளவு செலவு செய்தார்?"],thinking:"யோசிக்கிறது…",askFail:"இப்போது பதில் கிடைக்கவில்லை. மீண்டும் முயலவும்.",askNo:"இந்த போனில் கேள்வி வசதி இல்லை.",size:"எழுத்து அளவு",z1:"சாதாரணம்",z2:"பெரியது",z3:"மிகப் பெரியது",tot:"மாதம் முழுவதற்கும் மொத்தம்",setBud:"பட்ஜெட் வை",chBud:"பட்ஜெட் மாற்று",budH2:"அல்லது ஒவ்வொன்றுக்கும் வரம்பு வைக்கலாம் (விருப்பம்). வரம்பு இல்லை என்றால் 0.",catOver:" வரம்பை தாண்டியது: ",catNear:" வரம்பில் ",catNear2:"% பயன்படுத்தியது",nA:"சேர்",nL:"வரலாறு",nR:"அறிக்கை",rNote1:"வருமானம் கழித்தல் செலவு",copied:"நகலெடுக்கப்பட்டது. Excel அல்லது Google Sheets-ல் ஒட்டவும்.",cancel:"ரத்து செய்யப்பட்டது",fail:"சேமிக்க முடியவில்லை. இணையத்தை சரிபார்த்து மீண்டும் முயலவும்.",pdfOk:"அறிக்கை சேமிக்கப்பட்டது. அச்சிட அல்லது பகிர திறக்கவும்.",pdfNo:"பதிவிறக்க இந்த பக்கத்தை Chrome அல்லது Safari-ல் திறக்கவும்."}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=ls.get("fe.lang","en"),me=ls.get("fe.me",null),zoom=+ls.get("fe.zoom",1)||1,dict=null,sam=null,micT=null;
+let S={...DEF},E=[],db=null,local=false,scr="sHome",lastDel=null,toastT=null;
+const pad=n=>String(n).padStart(2,"0");
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+let month=today().slice(0,7);
+let A={type:"exp",amt:"",cat:null,pay:"UPI",date:today(),day:"t",note:"",who:null,editId:null};
+const $=id=>document.getElementById(id);
+const t=k=>L[lang][k]??L.en[k];
+const nm=s=>lang==="ta"&&TA[s]?TA[s]:s;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const ic=c=>"ti ti-"+(ICON[c]||"tag");
+const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleString(lang==="ta"?"ta-IN":"en-IN",{month:"long",year:"numeric"})};
+const shiftM=(m,k)=>{let[y,mo]=m.split("-").map(Number);mo+=k;if(mo<1){mo=12;y--}if(mo>12){mo=1;y++}return y+"-"+pad(mo)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sumBy=(arr,k)=>{const o={};arr.forEach(e=>o[e[k]]=(o[e[k]]||0)+e.amt);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const inMonth=m=>E.filter(e=>e.date&&e.date.slice(0,7)===m);
+const fmtDay=d=>new Date(d+"T00:00").toLocaleDateString(lang==="ta"?"ta-IN":"en-IN",{day:"numeric",month:"short"});
+
+const CFG=window.FE_CONFIG||{},API=/^https:\/\/script\.google/.test(CFG.api||"")?CFG.api:null;
+let KEYV=CFG.key||ls.get("fe.key","");{const m=location.hash.match(/k=([\w-]+)/);if(m){KEYV=m[1];ls.set("fe.key",KEYV);try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+async function api(action,body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:KEYV,action,...body})});const j=await r.json();if(!j.ok)throw new Error(j.error||"failed");return j}
+function upsert(x){const i=E.findIndex(e=>e.id===x.id);i>=0?E[i]=x:E.push(x)}
+async function put(x){if(local){upsert(x);ls.set("fe.E",E);renderAll();return}const before=E.slice();upsert(x);renderAll();try{await api("put",{item:x});ls.set("fe.cE",E)}catch(e){E=before;renderAll();throw e}}
+async function del(id){if(local){E=E.filter(e=>e.id!==id);ls.set("fe.E",E);renderAll();return}const before=E.slice();E=E.filter(e=>e.id!==id);renderAll();try{await api("del",{id});ls.set("fe.cE",E)}catch(e){E=before;renderAll();throw e}}
+async function putSet(){if(local){ls.set("fe.S",S);renderAll();return}renderAll();await api("settings",{data:S});ls.set("fe.cS",S)}
+
+function go(s){scr=s;document.querySelectorAll(".scr").forEach(x=>x.classList.toggle("on",x.id===s));
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+$("hdr").style.display=(s==="sHome")?"":"none";$("nav").style.display=s==="sWel"?"none":"";
+window.scrollTo(0,0);renderAll()}
+
+function staticText(){
+document.documentElement.lang=lang==="ta"?"ta":"en";
+const set=(id,k)=>{const el=$(id);if(el)el.textContent=t(k)};
+[["tAddExp","addExp"],["goInc","addInc"],["tTop","top"],["tRecent","recent"],["tBack","back"],["tyExp","exp"],["tyInc","inc"],["tStep3","s3"],["tStep4","s4"],["tWho","who"],["tNote","note"],["tSpent","spent"],["tIncome","income"],["tNet","net"],["tByCat","byCat"],["tByWho","byWho"],["tByPay","byPay"],["tPdf","pdf"],["csv","csv"],["tLang","setLang"],["tMe","me"],["tInstall","install"],["tInsA","insA"],["tInsI","insI"],["tBud","bud"],["tBudH","budH"],["svBud","svBud"],["tFam","fam"],["tFamH","famH"],["svMem","svMem"],["wWho","wWho"],["undo","undo"],["del","del"],["tSpkAdd","spkAdd"],["tAsk","ask"],["askGo","askGo"],["tVHint","vHint"],["vFill","vFill"],["tSize","size"],["tKey","kT"],["tKeyH","kH"],["keyGo","kGo"],["instB","inst"],["z1","z1"],["z2","z2"],["z3","z3"],["tTot","tot"],["tBudH","budH2"]].forEach(([i,k])=>set(i,k));
+$("vIn").placeholder=lang==="ta"?"காய்கறி 250":"vegetables 250";
+document.querySelectorAll("[data-z]").forEach(b=>b.classList.toggle("on",+b.dataset.z===zoom));
+document.querySelectorAll(".tB").forEach(e=>e.textContent=t("back"));
+[["nH","nH"],["nA","nA"],["nL","nL"],["nR","nR"]].forEach(([c,k])=>document.querySelector("."+c).textContent=t(k));
+$("delb").textContent=t("del");$("note").placeholder=t("notePh");$("q").placeholder=t("search");
+$("insAnd").innerHTML=t("and").map(x=>`<li>${esc(x)}</li>`).join("");$("insIph").innerHTML=t("iph").map(x=>`<li>${esc(x)}</li>`).join("");
+document.querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+}
+
+function renderHome(){
+const M=inMonth(today().slice(0,7)),ex=M.filter(e=>e.type!=="inc");
+const spent=ex.reduce((a,e)=>a+e.amt,0),budget=totBud();
+$("hello").textContent=t("hello")+(me?", "+nm(me):"");$("htitle").textContent=t("title");
+$("bLab").textContent=t("spentIn")+mName(today().slice(0,7));$("bNum").textContent=inr(spent);
+$("bBar").style.width=(budget?Math.min(100,spent/budget*100):0)+"%";$("bBar").classList.toggle("over",!!budget&&spent>budget);
+$("tSetBud").textContent=t(budget?"chBud":"setBud");$("bSub").textContent=budget?(lang==="ta"?t("of")+inr(budget)+" · "+inr(Math.max(0,budget-spent))+t("left"):t("of")+inr(budget)+t("budget")+" · "+inr(Math.max(0,budget-spent))+t("left")):t("noBud");
+const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pace=spent/d.getDate()*dim;
+$("alert").textContent=budget&&spent>budget?t("over")+inr(spent-budget):budget&&pace>budget*1.02&&d.getDate()>5?t("pace")+inr(pace-budget):"";
+$("catAl").innerHTML=catAlerts(ex).map(a=>`<div class="cal ${a.over?"red":""}"><i class="ti ti-alert-triangle"></i><span>${esc(a.msg)}</span></div>`).join("");
+const tp=sumBy(ex,"cat").slice(0,3);
+$("top3").innerHTML=tp.length?tp.map(([c,v])=>`<div class="mini"><i class="${ic(c)}"></i><b>${inr(v)}</b><span>${esc(nm(c))}</span></div>`).join(""):"";
+$("tTop").style.display=tp.length?"":"none";
+const R=[...E].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,5);
+$("recent").innerHTML=R.length?R.map(entry).join(""):`<p class="empty">${esc(t("none"))}</p>`;
+}
+const entry=e=>`<button class="ent" data-e="${esc(e.id)}"><span class="ic"><i class="${ic(e.cat)}"></i></span><span class="tx"><b>${esc(nm(e.cat))}</b><span>${esc(fmtDay(e.date))} · ${esc(nm(e.who))} · ${esc(nm(e.pay))}${e.note?" · "+esc(e.note):""}</span></span><span class="am ${e.type==="inc"?"in":""}">${e.type==="inc"?"+":""}${inr(e.amt)}</span></button>`;
+
+function renderAdd(){
+$("tyExp").classList.toggle("on",A.type==="exp");$("tyInc").classList.toggle("on",A.type==="inc");
+$("amt").textContent="₹"+(A.amt?Number(A.amt.split(".")[0]).toLocaleString("en-IN")+(A.amt.includes(".")?"."+A.amt.split(".")[1]:""):"0");$("amt").classList.toggle("zero",!A.amt);
+$("tStep2").textContent=t(A.type==="inc"?"s2i":"s2");
+const list=A.type==="inc"?S.incCats:S.cats;
+$("cats").innerHTML=list.map(c=>`<button data-c="${esc(c)}" class="${c===A.cat?"on":""}"><i class="${ic(c)}"></i>${esc(nm(c))}</button>`).join("");
+$("pays").innerHTML=PAYS.map(([p,i])=>`<button data-p="${p}" class="${p===A.pay?"on":""}"><i class="ti ti-${i}"></i>${esc(nm(p))}</button>`).join("");
+$("days").innerHTML=[["t","today"],["y","yday"],["o","other"]].map(([k,l])=>`<button data-d="${k}" class="${A.day===k?"on":""}">${esc(t(l))}</button>`).join("")+(A.day==="o"?"":"");
+$("dPick").style.display=A.day==="o"?"block":"none";$("dPick").value=A.date;
+$("whos").innerHTML=S.members.map(m=>`<button data-w="${esc(m)}" class="${m===A.who?"on":""}">${esc(nm(m))}</button>`).join("");
+$("tWho").textContent=t(A.type==="inc"?"whoI":"who");$("tStep3").textContent=t(A.type==="inc"?"s3i":"s3");
+$("saveTx").textContent=A.editId?t("saveCh"):t("save");$("delb").style.display=A.editId?"block":"none";
+$("note").value=A.note;
+}
+function resetAdd(type="exp"){A={type,amt:"",cat:null,pay:"UPI",date:today(),day:"t",note:"",who:me&&S.members.includes(me)?me:S.members[0],editId:null};$("err").textContent=""}
+
+function renderHist(){
+$("hMon").textContent=mName(month);const q=$("q").value.trim().toLowerCase();
+const M=inMonth(month).filter(e=>!q||[e.note,e.cat,nm(e.cat),e.who,nm(e.who),e.pay].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+$("hList").innerHTML=M.length?M.map(entry).join(""):`<p class="empty">${esc(t("hNone"))}</p>`;
+}
+
+function bars(el,arr,total,budgets){$(el).innerHTML=arr.length?arr.map(([k,v])=>{const b=budgets?+budgets[k]||0:0,w=b?Math.min(100,v/b*100):v/(total||1)*100;
+return `<div class="brow"><div class="t"><span>${esc(nm(k))}</span><b>${inr(v)}${b?" / "+inr(b):""}</b></div><div class="pb"><i class="${b&&v>b?"over":""}" style="width:${w}%"></i></div></div>`}).join(""):`<p class="empty">—</p>`}
+function renderRep(){
+$("rMon").textContent=mName(month);
+const M=inMonth(month),ex=M.filter(e=>e.type!=="inc"),inc=M.filter(e=>e.type==="inc");
+const sp=ex.reduce((a,e)=>a+e.amt,0),ic2=inc.reduce((a,e)=>a+e.amt,0);
+$("rSp").textContent=inr(sp);$("rIn").textContent=inr(ic2);$("rNt").textContent=(ic2-sp<0?"−":"")+inr(Math.abs(ic2-sp));$("rNote").textContent=t("rNote1");
+bars("rCats",sumBy(ex,"cat"),sp,S.budgets);bars("rWho",sumBy(ex,"who"),sp);bars("rPay",sumBy(ex,"pay"),sp);
+}
+
+function renderSet(){
+const pk=(el)=>{$(el).innerHTML=S.members.map(m=>`<button data-m="${esc(m)}" class="${m===me?"on":""}">${esc(nm(m))}</button>`).join("")};pk("mePick");pk("wPick");
+$("buds").innerHTML=S.cats.map(c=>`<label class="bud"><span>${esc(nm(c))}</span><input class="fld" type="number" inputmode="numeric" min="0" data-b="${esc(c)}" value="${+S.budgets?.[c]||0}"></label>`).join("");
+$("memIn").value=S.members.join(", ");$("totIn").value=+S.total||"";
+}
+
+function renderAll(){staticText();if(scr==="sHome")renderHome();if(scr==="sAdd")renderAdd();if(scr==="sHist")renderHist();if(scr==="sRep")renderRep();if(scr==="sSet"||scr==="sWel")renderSet()}
+
+function toast(m,undo){$("tMsg").textContent=m;$("undo").style.display=undo?"":"none";$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+
+$("keys").innerHTML=["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(k=>`<button data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("");
+$("keys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;let a=A.amt;
+if(k==="⌫")a=a.slice(0,-1);else if(k==="."){if(!a.includes("."))a=(a||"0")+"."}else{if(a.includes(".")&&a.split(".")[1].length>=2)return;if(a.replace(".","").length>=8)return;a=a==="0"?k:a+k}
+A.amt=a;$("err").textContent="";renderAdd()});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(b){A.cat=b.dataset.c;$("err").textContent="";renderAdd()}});
+$("pays").addEventListener("click",e=>{const b=e.target.closest("button");if(b){A.pay=b.dataset.p;renderAdd()}});
+$("whos").addEventListener("click",e=>{const b=e.target.closest("button");if(b){A.who=b.dataset.w;renderAdd()}});
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A.day=b.dataset.d;if(A.day==="t")A.date=today();if(A.day==="y")A.date=today(-1);renderAdd()});
+$("dPick").addEventListener("change",e=>{if(e.target.value)A.date=e.target.value});
+$("note").addEventListener("input",e=>A.note=e.target.value);
+$("tyExp").onclick=()=>{if(A.type!=="exp"){A.type="exp";A.cat=null}renderAdd()};
+$("tyInc").onclick=()=>{if(A.type!=="inc"){A.type="inc";A.cat=null}renderAdd()};
+$("save").onclick=async()=>{
+const amt=parseFloat(A.amt);if(!(amt>0)){$("err").textContent=t("errAmt");$("amt").scrollIntoView({behavior:"smooth",block:"center"});return}
+if(!A.cat){$("err").textContent=t("errCat");$("cats").scrollIntoView({behavior:"smooth",block:"center"});return}
+const old=A.editId?E.find(e=>e.id===A.editId):null;
+const x={id:A.editId||uid(),type:A.type,amt,cat:A.cat,who:A.who||me||S.members[0],pay:A.pay,date:A.date||today(),note:A.note.trim(),ts:old?.ts||Date.now()};
+$("save").disabled=true;
+try{await put(x);const al=x.type!=="inc"?catAlerts(inMonth(x.date.slice(0,7)).filter(e=>e.type!=="inc"&&e.id!==x.id).concat([x])).find(a=>a.cat===x.cat):null;toast(t("saved")+" · "+inr(x.amt)+" · "+nm(x.cat)+(al?" — "+al.msg:""));resetAdd();go("sHome")}catch(e){$("err").textContent=t("fail")}
+$("save").disabled=false};
+$("delb").onclick=async()=>{const x=E.find(e=>e.id===A.editId);if(!x)return;lastDel=x;try{await del(x.id);toast(t("deleted")+" · "+inr(x.amt),true);resetAdd();go("sHome")}catch(e){$("err").textContent=t("fail")}};
+$("undo").onclick=async()=>{if(lastDel){try{await put(lastDel)}catch(e){}lastDel=null}$("toast").classList.remove("on")};
+document.addEventListener("click",e=>{const b=e.target.closest(".ent");if(!b)return;const x=E.find(v=>v.id===b.dataset.e);if(!x)return;
+A={type:x.type==="inc"?"inc":"exp",amt:String(x.amt),cat:x.cat,pay:x.pay||"UPI",date:x.date,day:x.date===today()?"t":x.date===today(-1)?"y":"o",note:x.note||"",who:x.who,editId:x.id};go("sAdd")});
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{if(b.dataset.s==="sAdd")resetAdd();go(b.dataset.s)});
+$("goAdd").onclick=()=>{resetAdd("exp");go("sAdd")};$("goInc").onclick=()=>{resetAdd("inc");go("sAdd")};
+$("addBack").onclick=()=>go("sHome");$("setBack").onclick=()=>go("sHome");$("gear").onclick=()=>go("sSet");
+$("hPrev").onclick=()=>{month=shiftM(month,-1);renderHist()};$("hNext").onclick=()=>{month=shiftM(month,1);renderHist()};
+$("rPrev").onclick=()=>{month=shiftM(month,-1);renderRep()};$("rNext").onclick=()=>{month=shiftM(month,1);renderRep()};
+$("q").addEventListener("input",renderHist);
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;ls.set("fe.lang",lang);renderAll()});
+const pickMe=e=>{const b=e.target.closest("button");if(!b)return;me=b.dataset.m;ls.set("fe.me",me);if(scr==="sWel")go("sHome");else renderAll()};
+$("mePick").addEventListener("click",pickMe);$("wPick").addEventListener("click",pickMe);
+$("svBud").onclick=async()=>{const b={};document.querySelectorAll("[data-b]").forEach(i=>{const v=+i.value;if(v>0)b[i.dataset.b]=v});S={...S,budgets:b,total:Math.max(0,+$("totIn").value||0)};
+try{await putSet();$("budMsg").textContent=t("ok")}catch(e){$("budMsg").textContent=t("fail")}setTimeout(()=>$("budMsg").textContent="",3000)};
+$("svMem").onclick=async()=>{const m=$("memIn").value.split(",").map(s=>s.trim()).filter(Boolean);if(!m.length)return;S={...S,members:m};
+try{await putSet();$("memMsg").textContent=t("ok")}catch(e){$("memMsg").textContent=t("fail")}setTimeout(()=>$("memMsg").textContent="",3000)};
+
+$("csv").onclick=async()=>{const M=inMonth(month).sort((a,b)=>a.date.localeCompare(b.date));const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
+const tx=["Date,Type,Category,Who,Paid by,Note,Amount",...M.map(e=>[e.date,e.type==="inc"?"Income":"Expense",q(e.cat),q(e.who),q(e.pay),q(e.note),e.amt].join(","))].join("\n");
+try{await navigator.clipboard.writeText(tx);$("rMsg").textContent=t("copied")}catch(e){$("rMsg").textContent=t("fail")}};
+
+function loadPdf(){return new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function buildPdf(){
+const mEN=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"})};
+const rs=n=>"Rs. "+Math.round(n).toLocaleString("en-IN");
+const M=inMonth(month).sort((a,b)=>a.date.localeCompare(b.date)),ex=M.filter(e=>e.type!=="inc"),inc=M.filter(e=>e.type==="inc");
+const spent=ex.reduce((a,e)=>a+e.amt,0),income=inc.reduce((a,e)=>a+e.amt,0),budget=totBud();
+const pm=shiftM(month,-1),prevSpent=inMonth(pm).filter(e=>e.type!=="inc").reduce((a,e)=>a+e.amt,0);
+const[y,mo]=month.split("-").map(Number),dim=new Date(y,mo,0).getDate();
+const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const W=210,Lm=16,R=W-16;let Y=18;
+const tl=[15,92,99],vr=[217,71,43],ink=[20,38,42],mut=[85,103,107],pan=[227,241,240];
+const need=h=>{if(Y+h>282){doc.addPage();Y=18}};
+const tx=(s,x,yy,o={})=>{doc.setFont("helvetica",o.b?"bold":"normal");doc.setFontSize(o.s||10);doc.setTextColor(...(o.c||ink));doc.text(String(s),x,yy,o.a?{align:o.a}:undefined)};
+doc.setFillColor(...tl);doc.rect(0,0,W,8,"F");Y=20;
+tx("Family expense report",Lm,Y,{b:1,s:20});Y+=8;
+tx(mEN(month),Lm,Y,{s:13,c:tl});tx("Generated "+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}),R,Y,{s:9,c:mut,a:"right"});Y+=8;
+doc.setFillColor(...pan);doc.rect(Lm,Y,R-Lm,30,"F");
+[["Total spent",rs(spent)],["Income",rs(income)],["Net (income - spent)",(income-spent<0?"- ":"")+rs(Math.abs(income-spent))],["Budget",budget?rs(budget):"Not set"]].forEach((b,i)=>{const x=Lm+4+i*((R-Lm)/4);tx(b[0],x,Y+9,{s:8,c:mut});tx(b[1],x,Y+19,{b:1,s:12,c:i===2&&income-spent<0?vr:ink})});Y+=38;
+const lines=[];
+if(budget)lines.push(spent>budget?"Over budget by "+rs(spent-budget)+".":"Under budget by "+rs(budget-spent)+" ("+Math.round(spent/budget*100)+"% used).");
+if(prevSpent)lines.push("Compared with "+mEN(pm)+" ("+rs(prevSpent)+"): "+(spent>=prevSpent?"up ":"down ")+Math.abs(Math.round((spent-prevSpent)/prevSpent*100))+"%.");
+lines.push("Average spend per day: "+rs(spent/dim)+". Entries recorded: "+M.length+".");
+lines.forEach(l=>{tx(l,Lm,Y,{s:10});Y+=6});Y+=4;
+const table=(title,head,rows,wd,ar)=>{need(20);tx(title,Lm,Y,{b:1,s:13});Y+=4;doc.setDrawColor(...ink);doc.setLineWidth(.5);doc.line(Lm,Y,R,Y);Y+=5;
+let x=Lm;head.forEach((h,i)=>{tx(h,ar.includes(i)?x+wd[i]:x,Y,{s:8,c:mut,a:ar.includes(i)?"right":undefined});x+=wd[i]});Y+=3;
+rows.forEach(r=>{need(8);doc.setDrawColor(219,229,228);doc.setLineWidth(.2);doc.line(Lm,Y,R,Y);Y+=5;let x=Lm;r.forEach((c,i)=>{let s=String(c);doc.setFontSize(9);while(s.length>4&&doc.getTextWidth(s)>wd[i]-2)s=s.slice(0,-4)+"...";tx(s,ar.includes(i)?x+wd[i]:x,Y,{s:9,a:ar.includes(i)?"right":undefined,b:i===r.length-1&&ar.includes(i)});x+=wd[i]});Y+=1.5});
+if(!rows.length){Y+=5;tx("Nothing recorded.",Lm,Y,{s:9,c:mut})}Y+=10};
+table("Spending by category",["Category","Budget","% of total","Spent"],sumBy(ex,"cat").map(([c,v])=>[c,+S.budgets?.[c]?rs(+S.budgets[c]):"-",Math.round(v/(spent||1)*100)+"%",rs(v)]),[80,36,28,34],[1,2,3]);
+table("Spending by person",["Person","Share","Spent"],sumBy(ex,"who").map(([c,v])=>[c,Math.round(v/(spent||1)*100)+"%",rs(v)]),[116,28,34],[1,2]);
+table("Payment methods",["Paid by","Share","Spent"],sumBy(ex,"pay").map(([c,v])=>[c,Math.round(v/(spent||1)*100)+"%",rs(v)]),[116,28,34],[1,2]);
+if(inc.length)table("Income",["Date","Source","Who","Note","Amount"],inc.map(e=>[e.date.slice(8)+"/"+e.date.slice(5,7),e.cat,e.who,e.note||"",rs(e.amt)]),[18,40,30,58,32],[4]);
+table("All expenses",["Date","Category","Who","Note","Paid by","Amount"],ex.map(e=>[e.date.slice(8)+"/"+e.date.slice(5,7),e.cat,e.who,e.note||"",e.pay,rs(e.amt)]),[16,38,24,52,22,26],[5]);
+need(10);doc.setDrawColor(...ink);doc.setLineWidth(.5);doc.line(Lm,Y-4,R,Y-4);tx("Total spent",Lm,Y+2,{b:1,s:11});tx(rs(spent),R,Y+2,{b:1,s:11,a:"right"});
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);tx("Family expenses - "+mEN(month)+" - page "+i+" of "+n,W/2,290,{s:8,c:mut,a:"center"})}
+return doc.output("arraybuffer")}
+$("pdf").onclick=async()=>{const b=$("pdf");b.disabled=true;$("rMsg").textContent=t("loading");
+try{await loadPdf();const buf=buildPdf();const[y,mo]=month.split("-").map(Number);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/pdf"}));a.download="Family expenses "+new Date(y,mo-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"})+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);$("rMsg").textContent=t("pdfOk")}
+catch(e){$("rMsg").textContent=e&&e.code==="declined"?t("cancel"):e&&e.code==="host_unavailable"?t("pdfNo"):t("fail")}finally{b.disabled=false}};
+
+function totBud(){return +S.total||Object.values(S.budgets||{}).reduce((a,b)=>a+(+b||0),0)}
+function catAlerts(ex){const out=[];sumBy(ex,"cat").forEach(([c,v])=>{const b=+S.budgets?.[c]||0;if(!b)return;
+if(v>b)out.push({cat:c,over:true,msg:nm(c)+t("catOver")+inr(v-b)});else if(v>=b*.8)out.push({cat:c,over:false,msg:nm(c)+t("catNear")+Math.round(v/b*100)+t("catNear2")})});return out}
+function applyZoom(){document.body.style.zoom=zoom;ls.set("fe.zoom",zoom)}
+$("setBud").onclick=()=>{go("sSet");setTimeout(()=>$("budCard").scrollIntoView({behavior:"smooth",block:"start"}),50)};
+$("zoomB").onclick=()=>{zoom=zoom>=1.3?1:zoom>=1.15?1.3:1.15;applyZoom();renderAll()};
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;zoom=+b.dataset.z;applyZoom();renderAll()});
+applyZoom();
+
+const KW=[["Groceries",["vegetable","veg","grocer","milk","rice","oil","dal","fruit","provision","supermarket","bigbasket","blinkit","zepto","காய்","பால்","அரிசி","எண்ணெய்","பருப்பு","பழம்","மளிகை","தயிர்","முட்டை","egg","curd","bread"]],
+["Fuel & transport",["petrol","diesel","fuel","auto","bus","train","uber","ola","rapido","taxi","cab","metro","parking","பெட்ரோல்","ஆட்டோ","பஸ்","ரயில்","டீசல்"]],
+["Food outside",["hotel","restaurant","swiggy","zomato","tea","coffee","snack","biryani","parcel","juice","டீ","காபி","ஹோட்டல்","சாப்பாடு","பிரியாணி"]],
+["Medical",["medicine","tablet","doctor","hospital","clinic","pharmacy","scan","test","மருந்து","மாத்திரை","டாக்டர்","மருத்துவ","ஆஸ்பத்திரி"]],
+["Electricity & water",["eb","electricity","current","power bill","water","can water","கரண்ட்","மின்","தண்ணீர்"]],
+["Phone & internet",["recharge","wifi","internet","broadband","mobile bill","jio","airtel","ரீசார்ஜ்"]],
+["Rent / EMI",["rent","emi","loan","வாடகை","கடன்"]],
+["Education",["school","fees","college","tuition","book","stationery","exam","பள்ளி","படிப்பு","புத்தக","டியூஷன்","கட்டணம்"]],
+["Shopping",["dress","cloth","shirt","saree","amazon","flipkart","shoe","துணி","சேலை","சட்டை","செருப்பு"]],
+["Festivals & gifts",["gift","festival","pooja","puja","temple","diwali","pongal","கோவில்","பூஜை","பரிசு","பண்டிகை","தீபாவளி","பொங்கல்"]],
+["Salary",["salary","சம்பளம்"]],["Business",["business","sales","தொழில்","வியாபார"]]];
+function parseVoice(tx){const low=tx.toLowerCase(),r={};
+const m=low.replace(/,/g,"").match(/(\d+(?:\.\d{1,2})?)/);if(m)r.amt=m[1];
+const list=A.type==="inc"?S.incCats:S.cats;
+for(const[c,ws]of KW){if(list.includes(c)&&ws.some(w=>low.includes(w))){r.cat=c;break}}
+if(!r.cat)for(const c of list){if(low.includes(c.toLowerCase())||(TA[c]&&tx.includes(TA[c]))){r.cat=c;break}}
+if(/cash|ரொக்கம்|காசு/.test(low))r.pay="Cash";else if(/card|கார்டு/.test(low))r.pay="Card";else if(/gpay|upi|phonepe|paytm|google pay/.test(low))r.pay="UPI";
+if(/yesterday|நேற்று/.test(low))r.day="y";
+for(const mm of S.members){if(low.includes(mm.toLowerCase())||(TA[mm]&&tx.includes(TA[mm])))r.who=mm}
+r.note=tx.replace(/₹|rs\.?|rupees?|ரூபாய்|\d+(?:\.\d+)?/gi,"").replace(/\s+/g," ").trim().slice(0,80);
+return r}
+async function fillVoice(){const tx=$("vIn").value.trim();$("vErr").textContent="";if(!tx)return;
+let r=parseVoice(tx);
+if((!r.cat||!r.amt)&&sam){$("vErr").textContent=t("thinking");
+try{const list=A.type==="inc"?S.incCats:S.cats;const j=await sam.json("A family member described a "+(A.type==="inc"?"money received":"purchase")+" (may be Tamil or English): \""+tx+"\"\nReply with only JSON like {\"amount\":250,\"category\":\"Groceries\",\"note\":\"vegetables\"}. category must be exactly one of: "+JSON.stringify(list)+". amount is a number in rupees or null. note is 1-4 words in the speaker's language.",{modelTier:"quick"});
+if(j&&typeof j==="object"){if(!r.amt&&j.amount>0)r.amt=String(j.amount);if(!r.cat&&list.includes(j.category))r.cat=j.category;if(j.note)r.note=String(j.note).slice(0,80)}}catch(e){}}
+if(!r.amt&&!r.cat){$("vErr").textContent=t("vNo");return}
+$("vErr").textContent=r.amt&&r.cat?"":t("vNo");
+if(r.amt)A.amt=r.amt;if(r.cat)A.cat=r.cat;if(r.pay)A.pay=r.pay;if(r.who)A.who=r.who;if(r.day==="y"){A.day="y";A.date=today(-1)}if(r.note)A.note=r.note;renderAdd();
+if(r.amt&&r.cat)$("save").scrollIntoView({behavior:"smooth",block:"center"})}
+$("vFill").onclick=fillVoice;
+$("vIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fillVoice()}});
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false;
+function micFor(inp,btn,after){if(!SR){$("vErr").textContent=t("vMicNo");$(inp).focus();return}
+if(recOn&&rec){rec.stop();return}
+rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;$(inp).value="";
+rec.onstart=()=>{recOn=true;$(btn).classList.add("live");$("goSpk").classList.add("live");$("vErr").textContent=t("listening")};
+rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;$(inp).value=s.trim()};
+rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")$("vErr").textContent=t("vMicNo")};
+rec.onend=()=>{recOn=false;$(btn).classList.remove("live");$("goSpk").classList.remove("live");if($("vErr").textContent===t("listening"))$("vErr").textContent="";if($(inp).value.trim())after()};
+try{rec.start()}catch(e){$("vErr").textContent=t("vMicNo")}}
+$("vMic").onclick=()=>micFor("vIn","vMic",fillVoice);
+$("goSpk").onclick=()=>{resetAdd("exp");go("sAdd");micFor("vIn","vMic",fillVoice)};
+
+
+
+resetAdd();
+if(!me)go("sWel");else go("sHome");
+$("sync").textContent=t("loading");
+async function load(){if(!API)return;try{if(!KEYV){showKey();return}const r=await fetch(API+"?key="+encodeURIComponent(KEYV)+"&action=list&t="+Date.now());const j=await r.json();if(!j.ok){if(j.error==="wrong key"){KEYV="";ls.set("fe.key","");showKey(true);return}throw new Error(j.error)}
+E=(j.expenses||[]).filter(e=>e.amt>0&&e.date);if(j.settings)S={...DEF,...j.settings};ls.set("fe.cE",E);ls.set("fe.cS",S);
+if(!A.who||!S.members.includes(A.who))A.who=me&&S.members.includes(me)?me:S.members[0];renderAll();$("sync").textContent=t("synced")}
+catch(e){$("sync").textContent=navigator.onLine?t("fail"):t("offline")}}
+if(!API){local=true;E=ls.get("fe.E",[]);const s0=ls.get("fe.S",null);if(s0)S={...DEF,...s0};renderAll();$("sync").textContent=t("notCfg")}
+else{E=ls.get("fe.cE",[]);const s0=ls.get("fe.cS",null);if(s0)S={...DEF,...s0};renderAll();load();setInterval(()=>{if(document.visibilityState==="visible"&&scr!=="sAdd")load()},30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()})}
+function showKey(bad){$("keyCard").style.display="block";$("whoCard").style.display="none";$("keyErr").textContent=bad?t("kBad"):"";go("sWel")}
+$("keyGo").onclick=()=>{const v=$("keyIn").value.trim();if(!v){$("keyIn").focus();return}KEYV=v;ls.set("fe.key",v);$("keyCard").style.display="none";$("whoCard").style.display="block";if(me)go("sHome");load()};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let instEv=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("instB").style.display="block"});
+$("instB").onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$("instB").style.display="none"};
+}
+</script>
+</body>
+</html>
